@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+PROCESSED_DIR = DATA_DIR / "preprocessed"
 
 
 def load_split(name: str) -> dict:
@@ -26,6 +27,18 @@ def load_split(name: str) -> dict:
     path = DATA_DIR / f"{name}.npz"
     if not path.exists():
         raise FileNotFoundError(f"{path} not found -- did you download the released data into data/?")
+    return dict(np.load(path, allow_pickle=False))
+
+
+def load_processed_split(name: str) -> dict:
+    """Load one of the preprocessed "train", "validation", and "test_features" splits."""
+    path = PROCESSED_DIR / f"{name}_processed.npz"
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found -- run preprocessing/save_processed_data.py first."
+        )
+
     return dict(np.load(path, allow_pickle=False))
 
 
