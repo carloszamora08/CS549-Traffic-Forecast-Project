@@ -38,3 +38,11 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Additional
+.venv/
+.github/
+DATA_DESCRIPTION.md
+GITHUB_RELEASE_NOTES.md
+PROJECT_DESCRIPTION.md
+RULES.md
