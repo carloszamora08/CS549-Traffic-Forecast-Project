@@ -5,4 +5,4 @@ matplotlib>=3.7
 jupyter>=1.0
 
 # Optional: only required if you build a PyTorch-based deep learning model.
-# torch>=2.1
+torch>=2.1

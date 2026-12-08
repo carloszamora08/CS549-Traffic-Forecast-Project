@@ -19,12 +19,15 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from sklearn.linear_model import LinearRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from starter_code.load_data import load_split  # noqa: E402
 from starter_code.evaluate_validation import evaluate_predictions  # noqa: E402
 from starter_code.create_submission import build_submission  # noqa: E402
+
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 
 def fit_per_sensor_models(X_train: np.ndarray, Y_train: np.ndarray, valid_mask: np.ndarray) -> list[LinearRegression]:
@@ -61,6 +64,15 @@ def predict_per_sensor(models: list[LinearRegression], X: np.ndarray) -> np.ndar
     return preds
 
 
+def mae_table(Y, P, valid_mask):
+    m = np.repeat(valid_mask[:, None, :], Y.shape[1], 1).astype(bool) & np.isfinite(Y) & np.isfinite(P)
+    rows = [("overall", np.abs(P[m] - Y[m]).mean())]
+    for h in range(Y.shape[1]):
+        mh = m[:, h, :]
+        rows.append((f"h{h + 1:02d}", np.abs(P[:, h][mh] - Y[:, h][mh]).mean()))
+    return pd.DataFrame(rows, columns=["horizon", "MAE"])
+
+
 def main() -> None:
     print("Baseline 1: Per-sensor Linear Regression\n")
 
@@ -72,6 +84,14 @@ def main() -> None:
     val_pred = predict_per_sensor(models, val["X"])
     print("\nValidation performance:")
     evaluate_predictions(val_pred)
+
+    table = mae_table(val["Y"], val_pred, val["valid_mask"])
+    print("\nMAE by forecast horizon:")
+    print(table.to_string(index=False))
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    table.to_csv(RESULTS_DIR / "linear_regression_validation_mae.csv", index=False)
+    print("\nSaved linear_regression_validation_mae.csv")
 
     test = load_split("test_features")
     test_pred = predict_per_sensor(models, test["X"])

@@ -27,6 +27,8 @@ INTERVAL = np.timedelta64(5, "m")
 HISTORY_LENGTH = 12
 FORECAST_HORIZON = 12
 
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
+
 
 def _step_offsets(n_steps: int, sign: int) -> np.ndarray:
     """sign=-1 for history steps ending at 0, sign=+1 for future steps starting at 1."""
@@ -71,6 +73,18 @@ def predict_from_table(origins: np.ndarray, lookup_table: pd.DataFrame, fallback
     return preds
 
 
+def mae_table(Y, P, valid_mask):
+    """Calculate overall and horizon-wise validation MAE."""
+    m = np.repeat(valid_mask[:, None, :], FORECAST_HORIZON, axis=1).astype(bool)
+    rows = [("overall", np.abs(P[m] - Y[m]).mean())]
+
+    for h in range(FORECAST_HORIZON):
+        mh = m[:, h, :]
+        rows.append((f"h{h + 1:02d}", np.abs(P[:, h, :][mh] - Y[:, h, :][mh]).mean()))
+
+    return pd.DataFrame(rows, columns=["horizon", "MAE"])
+
+
 def main() -> None:
     print("Baseline 2: Historical Average (time-of-day / weekend)\n")
 
@@ -82,6 +96,17 @@ def main() -> None:
     val_pred = predict_from_table(val["timestamps"], lookup_table, fallback_mean)
     print("\nValidation performance:")
     evaluate_predictions(val_pred)
+
+    # Horizon-wise validation MAE
+    table = mae_table(val["Y"], val_pred, val["valid_mask"])
+
+    print("\nMAE by forecast horizon:")
+    print(table.to_string(index=False))
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    table.to_csv(RESULTS_DIR / "historical_average_validation_mae.csv", index=False)
+
+    print("\nSaved historical_average_validation_mae.csv")
 
     test = load_split("test_features")
     test_pred = predict_from_table(test["timestamps"], lookup_table, fallback_mean)
