@@ -30,6 +30,9 @@ def predict(X):
 Xva, _, Yva, Vva = load_split("validation")
 pv = predict(Xva)
 
+# Full prediction tensor [N_val, 12, 207] in mph, used by evaluation/evaluate_all.py
+np.savez_compressed(RESULTS_DIR / "gru_validation_predictions.npz", predictions=pv)
+
 print("\nValidation performance:")
 evaluate_predictions(pv)
 
