@@ -1,0 +1,6 @@
+,Jammed (<30 mph),Slowing (30-50 mph),Free-flow (>=50 mph),Weekday,Weekend
+Persistence,9.7883,8.3497,2.9742,4.2862,3.0470
+Linear Regression,13.0576,7.4766,3.0128,4.3617,3.3926
+Historical Average,17.4102,7.9946,3.2419,4.8911,3.8839
+GRU Seq2Seq,10.9932,7.2668,2.1460,3.3970,2.6593
+share of cells (%),6.3720,8.5757,85.0522,66.3616,33.6384
