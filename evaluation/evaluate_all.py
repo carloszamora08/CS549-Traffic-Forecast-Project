@@ -1,4 +1,6 @@
-"""Score every model on the validation set. """
+"""Score every model on the validation set. 
+
+    Run as module (not script) from root dir: python -m evaluate.evaluate_all"""
 
 import numpy as np
 import pandas as pd
