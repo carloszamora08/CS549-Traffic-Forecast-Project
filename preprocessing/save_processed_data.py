@@ -26,10 +26,29 @@ def save_split(name):
         output["Y_mph"] = split["Y_mph"]
         output["Y_scaled"] = split["Y_scaled"]
 
-    np.savez_compressed(output_dir / f"{name}_processed.npz", **output)
-    print(f"Saved {output_dir / f'{name}_processed.npz'}")
+    path = output_dir / f"{name}_processed.npz"
+
+    np.savez_compressed(path, **output)
+
+    print(f"Saved {path}")
+
+
+def save_scaler():
+    scaler = data["scaler"]
+
+    path = output_dir / "scaler.npz"
+
+    np.savez_compressed(
+        path,
+        center=scaler.center,
+        scale=scaler.scale,
+    )
+
+    print(f"Saved {path}")
 
 
 save_split("train")
 save_split("validation")
 save_split("test")
+
+save_scaler()
