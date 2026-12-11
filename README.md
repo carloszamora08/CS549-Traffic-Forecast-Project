@@ -113,7 +113,7 @@ jupyter notebook
 
 Then open the DCRNN notebook and run its cells in order.
 
-The notebook contains the construction of the sensor graph, model definition, training, validation, and final test prediction generation.
+The notebook contains the construction of the sensor graph, model definition, training, validation, and final test prediction generation. The final cells load/use the trained DCRNN model on the test split and create the submission file used for the leaderboard.
 
 CUDA is used when available. The DCRNN takes significantly longer to train than the other models and took approximately five hours on the hardware used for our final experiment.
 
