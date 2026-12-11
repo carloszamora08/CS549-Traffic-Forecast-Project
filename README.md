@@ -1,197 +1,156 @@
-# CS549 Machine Learning
-## Final Project: Traffic Forecasting Challenge
-### Fall 2026
+# CS549 Traffic Forecasting Project Group 9
 
-Welcome! This repository is the main entry point for the CS549 final
-project: a traffic speed forecasting competition built on the METR-LA
-sensor dataset.
+This repository contains our final project implementation for the CS549 Traffic Forecasting Challenge using the METR-LA dataset.
 
-| | |
-|---|---|
-| **Course** | CS549 Machine Learning |
-| **Semester** | Fall 2026 |
-| **Project** | Traffic Forecasting Challenge |
-| **Dataset** | METR-LA (207 highway sensors, 5-minute readings) |
-| **Team size** | 4–5 students |
-| **Task** | previous 60 minutes → next 60 minutes of traffic speed |
-| **Primary metric** | Mean Absolute Error (MAE) — lower is better |
-| **Deliverables** | Project Proposal · Code & Model Submission · Leaderboard Submission · Final Report |
-| **Final project weight** | 30% of course grade |
+The project compares Linear Regression, Historical Average, GRU, TCN, and DCRNN models. The task uses the previous 12 traffic speed measurements, corresponding to 60 minutes, to predict the following 12 measurements, or the next 60 minutes.
 
-**Jump to:** [Getting Started](#getting-started) · [Required Models](#required-models) ·
-[Grading](#grading) · [`PROJECT_DESCRIPTION.md`](PROJECT_DESCRIPTION.md) (detailed assignment) ·
-[`DATA_DESCRIPTION.md`](DATA_DESCRIPTION.md) (data formats) ·
-[`RULES.md`](RULES.md) (collaboration & integrity rules)
+## Setup
 
-## Overview
-
-Working in groups of four or five, you will build and compare machine
-learning models that forecast highway traffic speed. The task is:
-
-> Given the previous 60 minutes of traffic speed observations, predict
-> traffic speeds for the following 60 minutes.
-
-METR-LA contains readings from 207 traffic sensors on the Los Angeles
-highway network, sampled every 5 minutes. Concretely:
-
-```text
-Input:  previous 12 time steps  (60 minutes of history)
-Output: next 12 time steps      (60 minutes ahead)
-Target: traffic speed (mph)
-```
-
-Your model sees, for each of 207 sensors, a window of 12 past speed
-readings, and must output 12 future speed readings for that sensor.
-
-See [`DATA_DESCRIPTION.md`](DATA_DESCRIPTION.md) for the exact file formats,
-[`PROJECT_DESCRIPTION.md`](PROJECT_DESCRIPTION.md) for the detailed
-assignment and report expectations, and [`RULES.md`](RULES.md) for
-collaboration and academic-integrity rules.
-
-## Project Objectives
-
-Over the course of the project you should:
-
-* build and compare multiple machine learning models;
-* evaluate models using appropriate metrics;
-* analyze forecasting errors;
-* improve upon baseline models;
-* produce predictions for the hidden test set and submit to the leaderboard.
-
-## Required Models
-
-Each group must implement and evaluate:
-
-1. **At least two baseline models** (starter examples are provided in
-   [`baselines/`](baselines/) — see below).
-2. **At least one deep learning model.**
-3. **One final, improved model** used for your leaderboard submission.
-
-Possible methods for your deep learning and final models include (not an
-exhaustive list, and you are not required to use all of them):
-
-```text
-Linear Regression        MLP                       LSTM
-Random Forest            CNN                       GRU
-Gradient Boosting        RNN                       Transformer
-XGBoost                  Graph Neural Networks      Ensemble methods
-SVR
-```
-
-There is no requirement to implement a persistence (naive "last observed
-value") model, though you may find it a useful sanity check during
-development.
-
-## Evaluation
-
-The primary competition metric is:
-
-```text
-Mean Absolute Error (MAE)
-```
-
-Lower is better. You may also report RMSE and MAPE in your final report;
-`evaluation/metrics.py` computes all three.
-
-## Getting Started
+Clone the repository and move into the project directory.
 
 ```bash
-git clone <this-repository>
-cd cs549-traffic-forecasting
+git clone https://github.com/carloszamora08/CS549-Traffic-Forecast-Project.git
+cd CS549-Traffic-Forecast-Project
+```
+
+A local Python environment can optionally be created and activated before running the project.
+
+Install the required libraries with:
+
+```bash
 pip install -r requirements.txt
 ```
 
-1. Inspect the data: `python starter_code/load_data.py`
-2. Run a baseline end-to-end: `python baselines/baseline_1_linear_regression.py`
-3. Walk through [`examples/getting_started.ipynb`](examples/getting_started.ipynb)
-   for a guided introduction (loading data, plotting, a first prediction,
-   validation scoring, and a submission file).
-4. Read [`DATA_DESCRIPTION.md`](DATA_DESCRIPTION.md) for the full data
-   format before you start modifying the pipeline.
+Unless otherwise stated, all commands should be run from the root directory of the repository.
 
-You do not need to understand or reproduce how the data was generated —
-everything you need is already in `data/`.
+## Preprocessing
 
-## Data
+Before running the models, generate the preprocessed data with:
 
-Released in `data/`:
-
-```text
-train.npz              -- training inputs AND labels
-validation.npz         -- validation inputs AND labels
-test_features.npz      -- test inputs only (no labels -- this is what's hidden)
-sample_submission.csv  -- required submission Ids, in order
-sensor_metadata.csv    -- sensor latitude/longitude
+```bash
+python -m preprocessing.save_processed_data
 ```
 
-Full details, array shapes, and the missing-data `valid_mask` are documented
-in [`DATA_DESCRIPTION.md`](DATA_DESCRIPTION.md).
-
-> **Generate predictions only for the Ids listed in `data/sample_submission.csv`.**
-> Some sensor / forecast-origin pairs were excluded because of long
-> missing-data intervals in that sensor's history. `sample_submission.csv`
-> is the authoritative submission schema — do not try to reconstruct the
-> exclusions yourself. Use
-> [`starter_code/create_submission.py`](starter_code/create_submission.py):
-> it reads the required Ids straight from `sample_submission.csv`, fills in
-> your predictions, and validates the result before writing
-> `submission.csv` (columns `Id,Prediction`).
-
-## Deliverables
+This runs our preprocessing pipeline and creates the processed training, validation, and test files under:
 
 ```text
-Project Proposal
-Code and Model Submission
-Leaderboard Prediction Submission
-Final Report
+data/preprocessed/
 ```
 
-See [`PROJECT_DESCRIPTION.md`](PROJECT_DESCRIPTION.md) for what each of
-these should contain.
+## Models
 
-## Grading
+Each model has its own code and can be run independently. We use separate files instead of running every model from a single script because some models, especially the DCRNN, take significantly longer to train.
+
+### Linear Regression
+
+Run the Linear Regression baseline with:
+
+```bash
+python -m models.baselines.linear_regression_baseline --ridge <alpha>
+```
+
+The script trains the model, evaluates it on the validation data, and saves its validation predictions and MAE results.
+
+### Historical Average
+
+Run the Historical Average baseline with:
+
+```bash
+python -m models.baselines.historical_average_baseline
+```
+
+The script creates the Historical Average model from the training data and saves its validation predictions and MAE results.
+
+### GRU
+
+The GRU model is defined in:
 
 ```text
-Project Proposal:             5%
-Code and Model Submission:    5%
-Final Report:                15%
-Leaderboard Performance:      5%
-Total Final Project:         30%
+models/gru/gru_seq2seq.py
 ```
 
-Leaderboard performance credit is assigned by rank:
+This file does not need to be run directly.
+
+Train the GRU with:
+
+```bash
+python models/gru/train_gru.py
+```
+
+This trains the model and saves the best checkpoint found during validation.
+
+After training, evaluate the saved model with:
+
+```bash
+python models/gru/evaluate_gru.py
+```
+
+This generates the GRU validation predictions and MAE results used in the final comparison.
+
+### TCN
+
+Run the experimental TCN model with:
+
+```bash
+python models/tcn/train_tcn_custom.py
+```
+
+This trains and validates the TCN model and saves its results.
+
+### DCRNN
+
+The final DCRNN model is implemented as a Jupyter Notebook under:
 
 ```text
-Top 10%:                                   100% of leaderboard points
->10%–30%:                                  90% of leaderboard points
->30%–60%:                                  80% of leaderboard points
-Remaining teams with a valid submission:   50% of leaderboard points
-No valid submission:                       0%
+models/dcrnn/
 ```
 
-> **Final leaderboard grades are determined using the private leaderboard,
-> not the public leaderboard.** The public leaderboard (visible during the
-> competition) is provided only so you can sanity-check your submission
-> format and get a rough sense of standing during development.
+Start Jupyter with:
 
-## Repository Layout
+```bash
+jupyter notebook
+```
+
+Then open the DCRNN notebook and run its cells in order.
+
+The notebook contains the construction of the sensor graph, model definition, training, validation, and final test prediction generation.
+
+CUDA is used when available. The DCRNN takes significantly longer to train than the other models and took approximately five hours on the hardware used for our final experiment.
+
+## Evaluation and Visualization
+
+After the models have generated their validation result files, run the final evaluation with:
+
+```bash
+python -m evaluation.evaluate_all
+```
+
+This script compares the models using the available validation results and calculates:
+
+- Overall MAE, RMSE, and MAPE
+- MAE across the 12 forecasting horizons
+- MAE by time of day
+- MAE by traffic state and day type
+- MAE by sensor
+
+The script also includes Persistence as an additional reference baseline.
+
+The DCRNN and TCN only saved their horizon-wise MAE files, so they are included in the overall MAE and forecasting-horizon comparisons, but not in analyses that require their complete validation prediction tensors.
+
+The same script generates the figures used for the experimental analysis. The generated CSV and image files are saved under:
 
 ```text
-cs549-traffic-forecasting/
-├── README.md                  -- this file
-├── PROJECT_DESCRIPTION.md     -- detailed assignment instructions
-├── DATA_DESCRIPTION.md        -- data file formats
-├── RULES.md                   -- collaboration and integrity rules
-├── requirements.txt
-├── data/                      -- released train/validation/test data
-├── starter_code/              -- load data, score validation, build a submission
-├── baselines/                 -- two worked baseline examples
-├── evaluation/                -- metrics used by the leaderboard
-└── examples/getting_started.ipynb
+evaluation/results/
 ```
 
-## Questions
+## Reproducing the Project
 
-Post questions to the course discussion forum / Canvas so the whole class
-benefits from the answer. Do not share code, trained models, or predictions
-with other groups (see [`RULES.md`](RULES.md)).
+The general order for reproducing the project is:
+
+1. Install the requirements.
+2. Run the preprocessing pipeline.
+3. Train the desired model or models.
+4. Run any model-specific evaluation needed to generate its saved results.
+5. Run `python -m evaluation.evaluate_all` to generate the final comparisons and visualizations.
+
+The models are kept as separate implementations so that they can be trained and evaluated independently without requiring every model to be retrained each time.
